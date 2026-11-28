@@ -1,0 +1,906 @@
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b35"><link rel="manifest" href="manifest.webmanifest"><title>Gestão Familiar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#172522;font:15px system-ui,sans-serif}header{background:#173b35;color:white;padding:16px;position:sticky;top:0}header h1{margin:0;font-size:21px}main{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:14px}.tabs button{white-space:nowrap;background:white;color:#173b35;border:1px solid #dce5e0;border-radius:22px;padding:10px 14px}.tabs button.active,button.primary{background:#1d6656;color:white}.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid #dce5e0;border-radius:14px;padding:14px;margin-bottom:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.muted,.k{color:#687873}.k,.small{font-size:12px}.v{font-size:22px;font-weight:700;margin-top:5px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>div{flex:1;min-width:130px}label{display:block;margin:9px 0 4px;font-size:13px;color:#687873}input,select{width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:9px;background:white;font:inherit}button{border:0;border-radius:9px;background:#1d6656;color:white;padding:11px 14px;font:inherit;cursor:pointer}.full{width:100%;margin-top:12px}h2{font-size:18px;margin:8px 0 12px}.entry{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #dce5e0}.entry:last-child{border:0}.positive{color:#18734e}.negative{color:#b23b3b}.hidden{display:none!important}
+
+canvas{width:100%;max-width:100%;display:block}.chartbox{height:230px;position:relative}.chartbox canvas{height:220px}.inlineform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}.inlineform button{height:43px}.progress{height:9px;background:#e8efeb;border-radius:20px;overflow:hidden;margin:6px 0 10px}.progress span{display:block;height:100%;background:#1d6656;border-radius:20px}.entry small{display:block}.hint{font-size:12px;color:#687873;margin-top:6px}
+
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173b35;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:99;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.toast.show{opacity:1}
+.entry-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.del-btn{background:#f3f6f4;color:#52635d;border:1px solid #dce5e0;border-radius:8px;padding:5px 9px;font-size:12px;line-height:1}
+.del-btn:hover{background:#fdeaea;color:#b23b3b;border-color:#f2c4c4}
+.badge-cat{display:inline-block;background:#eef5f2;color:#173b35;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;margin-right:4px}
+.filter-bar-extra{margin-top:8px}
+.summary-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.mini-pill{background:#f7faf8;border:1px solid #e2ebe6;border-radius:10px;padding:9px 11px}
+.mini-pill .k{font-size:11px;color:#687873}
+.mini-pill .val{font-size:15px;font-weight:700;margin-top:2px}
+
+.donut-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px 12px;margin-top:10px;font-size:12px}
+.legend-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:7px;background:#f8fbf9;border:1px solid #e7efe9}
+.legend-left{display:flex;align-items:center;gap:6px;min-width:0}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#172522;font-weight:500}
+.legend-val{font-weight:700;color:#173b35;white-space:nowrap}
+.hist-summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#f4f8f6;border:1px solid #dce5e0;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:12px}
+.badge-warn{display:inline-block;background:#fff4e5;color:#9a5b00;border:1px solid #f5d6a7;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:5px}
+.badge-due{display:inline-block;background:#fdeaea;color:#b23b3b;border:1px solid #f2c4c4;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:5px}
+.badge-ok{display:inline-block;background:#e8f5ee;color:#18734e;border:1px solid #bfe3cf;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:5px}
+.goal-btn{background:#eef5f2;color:#173b35;border:1px solid #cfe0d8;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600}
+.goal-btn:hover{background:#1d6656;color:#fff;border-color:#1d6656}
+.backup-status{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:12px;background:#f4f8f6;border:1px solid #dce5e0;color:#3d524b}
+.backup-status.stale{background:#fff8eb;border-color:#f2d7a4;color:#8a5300}
+
+.split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+.split-box{background:#f8fbf9;border:1px solid #dce5e0;border-radius:11px;padding:11px}
+.split-box h3{margin:0 0 8px;font-size:14px;color:#173b35}
+
+.cat-row{cursor:pointer;border-radius:10px;padding-left:8px;padding-right:8px;transition:background .15s ease}
+.cat-row:hover,.cat-row.active-cat{background:#eef5f2}
+.cat-drilldown{margin-top:10px;padding:12px;border:1px solid #cfe0d8;background:#f8fbf9;border-radius:12px}
+.cat-drill-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cat-drill-head h3{margin:0;font-size:15px;color:#173b35}
+.close-drill-btn{background:#e3ece7;color:#173b35;padding:6px 10px;font-size:12px;border-radius:8px}
+.close-drill-btn:hover{background:#cfe0d8}
+
+.cycle-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#ffffff;border:1px solid #dce5e0;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.cycle-info{color:#173b35}
+.cycle-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cycle-controls select,.cycle-controls input{width:auto;padding:6px 9px;font-size:12px;border-radius:8px}
+.cycle-pill{display:inline-block;background:#eef5f2;color:#173b35;border:1px solid #cfe0d8;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
+</style></head><body><header><h1>Gestão Familiar</h1><small>Controlo simples das contas da família</small></header><main>
+<nav class="tabs" id="tabs"><button class="active" data-tab="inicio">Início</button><button data-tab="movimentos">Movimentos</button><button data-tab="contas">Contas</button><button data-tab="analise">Análise</button><button data-tab="planeamento">Planeamento</button><button data-tab="backup">Backup</button></nav>
+<section id="inicio" class="panel active">
+<div class="cycle-bar">
+  <div class="cycle-info" id="cycleLabel">Ciclo atual</div>
+  <div class="cycle-controls">
+    <select id="cycleMode" title="Modo de contagem mensal">
+      <option value="salario">Ciclo salarial</option>
+      <option value="civil">Mês civil (dia 1)</option>
+    </select>
+    <label for="salaryDay" style="margin:0;font-size:12px">Dia salário:</label>
+    <input id="salaryDay" type="number" min="1" max="31" style="width:62px" title="Dia habitual ou automático do último salário">
+    <button type="button" id="autoSalaryBtn" class="goal-btn" title="Detetar automaticamente pelo último salário registado">Auto</button>
+  </div>
+</div><div class="grid"><div class="card"><div class="k">Património total</div><div class="v" id="total"></div></div><div class="card"><div class="k">Receitas do mês</div><div class="v positive" id="receitas"></div></div><div class="card"><div class="k">Despesas do mês</div><div class="v negative" id="despesas"></div></div><div class="card"><div class="k">Saldo do mês</div><div class="v" id="saldo"></div></div></div><div class="card"><h3>Contas</h3><div id="resumo"></div></div><div class="card"><h3>Últimos movimentos</h3><div id="ultimos"></div></div></section>
+<section id="movimentos" class="panel"><div class="card"><h2>Novo movimento</h2><div class="row"><div><label>Tipo</label><select id="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option><option value="transferencia">Transferência</option></select></div><div><label>Data</label><input id="data" type="date"></div></div><label>Descrição</label><input id="descricao" placeholder="Ex.: supermercado, salário"><div class="row"><div><label>Valor (€)</label><input id="valor" type="number" min=".01" step=".01"></div><div id="catWrap"><label>Categoria</label><select id="categoria"></select></div></div><div class="row"><div><label>Conta</label><select id="conta"></select></div><div id="destWrap" class="hidden"><label>Conta de destino</label><select id="destino"></select></div></div><div id="subWrap" class="hidden"><label>Subcategoria</label><select id="sub"><option>Euromilhões</option><option>Raspadinhas</option><option>Totoloto / M1lhão</option><option>Apostas desportivas</option><option>Casino / Poker</option><option>Outros</option></select></div><button id="guardar" class="full">Guardar movimento</button><p class="small muted">Transferências entre contas próprias não são receitas nem despesas.</p></div><div class="card"><h2>Histórico</h2><div class="row"><div><label>Mês</label><input id="fMes" type="month"></div><div><label>Tipo</label><select id="fTipo"><option value="">Todos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option><option value="transferencia">Transferências</option></select></div><div><label>Categoria</label><select id="fCat"><option value="">Todas</option></select></div></div><div id="histSummary" class="hist-summary hidden"></div><div id="historico"></div></div></section>
+<section id="contas" class="panel"><div class="card"><h2>Contas e saldos</h2><div id="lista"></div></div><div class="card"><h2>Atualizar saldo</h2><label>Conta</label><select id="editar"></select><label>Novo saldo (€)</label><input id="novo" type="number" min="0" step=".01"><button class="full" id="atualizar">Atualizar saldo</button></div></section>
+<section id="analise" class="panel"><div class="card"><h2>Despesas por categoria</h2><div class="row"><div><label>Vista</label><select id="aModo"><option value="mes">Por mês / ciclo</option><option value="ano">Por ano</option></select></div><div id="aMesWrap"><label id="aMesLabel">Ciclo / Mês</label><input id="aMes" type="month"></div><div id="aAnoWrap" class="hidden"><label>Ano</label><select id="aAno"></select></div></div><div id="aResumoTotal" class="small muted" style="margin-top:8px"></div><div id="categorias"></div><div id="catDrilldown" class="cat-drilldown hidden"></div></div><div class="card"><h2>Despesas por categoria</h2><div class="chartbox"><canvas id="donut"></canvas></div><div id="donutLegend" class="donut-legend"></div></div><div class="card"><h2>Despesas mensais</h2><label>Período</label><select id="periodo"><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option></select><div class="chartbox"><canvas id="barras"></canvas></div></div><div class="card"><h2>Evolução do património</h2><div class="chartbox"><canvas id="patrimonio"></canvas></div><p class="hint">O histórico começa agora. A aplicação não inventa saldos de meses anteriores.</p></div><div class="card"><h2>Apostas vs. Jogos e Lotarias</h2><div id="jogos"></div><p class="small muted">Controlo separado de apostas e jogos tipo Euromilhões/raspadinhas no período selecionado (ganhos menos gastos; movimentos antigos em "Jogos e Apostas" também são considerados).</p></div></section>
+<section id="planeamento" class="panel"><div class="card"><h2>Orçamentos mensais</h2><p class="small muted">Define limites por categoria e acompanha as despesas do mês.</p><div class="inlineform"><div><label>Categoria</label><select id="budgetCat"></select></div><div><label>Limite mensal (€)</label><input id="budgetVal" type="number" min="1" step=".01"></div><button id="budgetAdd">Guardar</button></div><div id="budgets"></div></div><div class="card"><h2>Despesas futuras</h2><p class="small muted">Regista despesas previstas, como seguros, IUC, Natal ou férias.</p><div class="inlineform"><div><label>Descrição</label><input id="planDesc" placeholder="Ex.: Seguro do carro"></div><div><label>Valor (€)</label><input id="planVal" type="number" min=".01" step=".01"></div><div><label>Data prevista</label><input id="planDate" type="date"></div><button id="planAdd">Adicionar</button></div><div id="planned"></div></div><div class="card"><h2>Objetivos de poupança</h2><div class="inlineform"><div><label>Objetivo</label><input id="goalName" placeholder="Ex.: Férias"></div><div><label>Valor pretendido (€)</label><input id="goalTarget" type="number" min="1" step=".01"></div><div><label>Já poupado (€)</label><input id="goalSaved" type="number" min="0" step=".01" value="0"></div><button id="goalAdd">Criar objetivo</button></div><div id="goals"></div></div></section>
+<section id="backup" class="panel"><div class="card"><h2>Cópia de segurança</h2><p>Exporta os dados para um ficheiro JSON e guarda-o num local seguro.</p><button id="exportar">Exportar backup</button><div id="backupStatus" class="backup-status"></div><label>Importar backup JSON</label><input id="importar" type="file" accept=".json,application/json"><p class="small muted">A importação substitui os dados atuais.</p></div><div class="card small muted">Os dados ficam guardados neste dispositivo/navegador. A aplicação não acede automaticamente às contas bancárias.</div></section>
+</main><div id="toast" class="toast" role="status" aria-live="polite"></div><script>
+const KEY='gestaoFamiliarV6',seed=[['ordem','Conta à ordem',485.82,'Banco'],['poupanca','Conta poupança',2502,'Poupança'],['ca','Certificados de Aforro',7987.75,'Poupança'],['refeicao','Cartões de refeição (total)',13.12,'Cartão'],['degiro','DEGIRO / ETF',826,'Investimento']].map(([id,name,balance,kind])=>({id,name,balance,kind}));
+const cats=['Casa','Alimentação','Transportes','Combustível','Impostos','Seguro Fiat','Seguro Lancia','Manutenção Fiat','Manutenção Lancia','Saúde','Lazer','Despesa extra Mafalda','Despesa extra Afonso','Créditos','Crédito familiar – Mãe da Tânia','Subscrições','Condomínio','Portagens','Prendas e Aniversários','Mesada Mafalda','Mesada Afonso','Pensão de alimentos','Apostas','Jogos e Lotarias','Salário','Prestação da Segurança Social','Cartões de refeição','Outros'];
+let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!state||!Array.isArray(state.accounts)||!Array.isArray(state.movements))state={accounts:seed.map(x=>({...x})),movements:[]};state.budgets=state.budgets||{};state.planned=Array.isArray(state.planned)?state.planned:[];state.goals=Array.isArray(state.goals)?state.goals:[];state.snapshots=Array.isArray(state.snapshots)?state.snapshots:[];
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),eur=n=>(Number(n)||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('data').value=today();$('fMes').value=$('aMes').value=today().slice(0,7);$('categoria').innerHTML=cats.map(x=>`<option>${esc(x)}</option>`).join('');$('budgetCat').innerHTML=cats.filter(x=>!['Salário','Prestação da Segurança Social','Cartões de refeição'].includes(x)).map(x=>`<option>${esc(x)}</option>`).join('');$('planDate').value=today();
+function opts(){return state.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}['conta','destino','editar'].forEach(id=>$(id).innerHTML=opts());
+function save(){let d=today(),total=state.accounts.reduce((s,a)=>s+(Number(a.balance)||0),0);if(!state.snapshots.some(x=>x.date===d))state.snapshots.push({date:d,total});else state.snapshots[state.snapshots.findIndex(x=>x.date===d)].total=total;localStorage.setItem(KEY,JSON.stringify(state));render()}function month(m){return state.movements.filter(x=>x.date.startsWith(m))}
+function item(x){let s=x.type==='despesa'?'−':x.type==='receita'?'+':'↔';return `<div class="entry"><div><b>${esc(x.description)}</b><div class="small muted">${x.date} · ${esc(x.category)} · ${esc(x.accountName)}</div></div><b class="${x.type==='receita'?'positive':x.type==='despesa'?'negative':''}">${s}${eur(x.amount)}</b></div>`}
+function drawDonut(){let c=$('donut'),ctx=c.getContext('2d'),w=c.clientWidth||300,h=220,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);let m=$('aMes').value||today().slice(0,7),agg={};month(m).filter(x=>x.type==='despesa').forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);let a=Object.entries(agg).sort((x,y)=>y[1]-x[1]),sum=a.reduce((t,x)=>t+x[1],0);if(!sum){ctx.fillStyle='#687873';ctx.textAlign='center';ctx.font='14px system-ui';ctx.fillText('Sem despesas neste mês',w/2,112);return}let colors=['#1d6656','#77a99a','#e0a45a','#6286a5','#b97878','#9a86b6','#a6a65d','#6d8790'];let start=-Math.PI/2;a.forEach((x,i)=>{let end=start+x[1]/sum*Math.PI*2;ctx.beginPath();ctx.arc(w/2,105,78,start,end);ctx.arc(w/2,105,43,end,start,true);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();start=end});ctx.fillStyle='#172522';ctx.textAlign='center';ctx.font='bold 16px system-ui';ctx.fillText(eur(sum),w/2,110);ctx.font='11px system-ui';ctx.fillStyle='#687873';ctx.fillText('Total',w/2,128)}
+function drawBars(){let c=$('barras'),ctx=c.getContext('2d'),w=c.clientWidth||300,h=220,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);let n=Number($('periodo').value)||6,now=new Date(),labels=[];for(let i=n-1;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}let vals=labels.map(m=>month(m).filter(x=>x.type==='despesa').reduce((t,x)=>t+x.amount,0)),max=Math.max(10,...vals)*1.15,left=34,base=184,top=14,slot=(w-left-8)/n,bw=Math.max(8,slot*.58);ctx.font='10px system-ui';labels.forEach((m,i)=>{let x=left+i*slot+(slot-bw)/2,bh=vals[i]/max*(base-top);ctx.fillStyle='#1d6656';ctx.fillRect(x,base-bh,bw,bh);ctx.fillStyle='#687873';ctx.textAlign='center';ctx.fillText(m.slice(5),x+bw/2,202);if(vals[i]>0)ctx.fillText(Math.round(vals[i]),x+bw/2,base-bh-5)});ctx.strokeStyle='#dce5e0';ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(w-4,base);ctx.stroke()}
+function drawNet(){let c=$('patrimonio'),ctx=c.getContext('2d'),w=c.clientWidth||300,h=220,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);let a=state.snapshots.slice().sort((x,y)=>x.date.localeCompare(y.date));if(!a.length){ctx.fillStyle='#687873';ctx.textAlign='center';ctx.font='14px system-ui';ctx.fillText('O histórico começa com o primeiro registo',w/2,112);return}let min=Math.min(...a.map(x=>x.total)),max=Math.max(...a.map(x=>x.total));if(max===min){min-=100;max+=100}let pad=24;ctx.strokeStyle='#1d6656';ctx.lineWidth=2;ctx.beginPath();a.forEach((x,i)=>{let px=pad+(a.length===1?0:i/(a.length-1))*(w-pad*2),py=h-pad-(x.total-min)/(max-min)*(h-pad*2);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();ctx.fillStyle='#1d6656';a.forEach((x,i)=>{let px=pad+(a.length===1?0:i/(a.length-1))*(w-pad*2),py=h-pad-(x.total-min)/(max-min)*(h-pad*2);ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#687873';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText(eur(a[0].total),pad,12);ctx.textAlign='right';ctx.fillText(eur(a[a.length-1].total),w-pad,h-4)}
+function renderPlanning(){let m=today().slice(0,7);$('budgets').innerHTML=Object.entries(state.budgets).map(([k,v])=>{let used=month(m).filter(x=>x.type==='despesa'&&x.category===k).reduce((t,x)=>t+x.amount,0),pct=v>0?Math.min(100,used/v*100):0;return `<div class="entry"><div style="flex:1"><b>${esc(k)}</b><small class="muted">${eur(used)} de ${eur(v)}</small><div class="progress"><span style="width:${pct}%;background:${used>v?'#b23b3b':'#1d6656'}"></span></div></div><button data-delbudget="${esc(k)}" style="background:#eef3f0;color:#173b35">×</button></div>`}).join('')||'<p class="muted">Ainda não definiste orçamentos.</p>';$('planned').innerHTML=state.planned.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="entry"><div><b>${esc(x.name)}</b><small class="muted">${x.date} · ${eur(x.amount)}</small></div><button data-delplan="${x.id}" style="background:#eef3f0;color:#173b35">×</button></div>`).join('')||'<p class="muted">Sem despesas futuras registadas.</p>';$('goals').innerHTML=state.goals.map(x=>{let pct=x.target>0?Math.min(100,x.saved/x.target*100):0;return `<div class="entry"><div style="flex:1"><b>${esc(x.name)}</b><small class="muted">${eur(x.saved)} de ${eur(x.target)}</small><div class="progress"><span style="width:${pct}%"></span></div></div><button data-delgoal="${x.id}" style="background:#eef3f0;color:#173b35">×</button></div>`}).join('')||'<p class="muted">Ainda não criaste objetivos.</p>'}
+function render(){let m=month(today().slice(0,7)),r=m.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0),d=m.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0);$('total').textContent=eur(state.accounts.reduce((s,a)=>s+a.balance,0));$('receitas').textContent=eur(r);$('despesas').textContent=eur(d);$('saldo').textContent=eur(r-d);$('resumo').innerHTML=$('lista').innerHTML=state.accounts.map(a=>`<div class="entry"><span>${esc(a.name)}<div class="small muted">${esc(a.kind)}</div></span><b>${eur(a.balance)}</b></div>`).join('');$('ultimos').innerHTML=state.movements.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(item).join('')||'<p class="muted">Ainda não existem movimentos.</p>';let fm=$('fMes').value||today().slice(0,7),ft=$('fTipo').value;$('historico').innerHTML=state.movements.filter(x=>x.date.startsWith(fm)&&(!ft||x.type===ft)).sort((a,b)=>b.date.localeCompare(a.date)).map(item).join('')||'<p class="muted">Sem movimentos neste filtro.</p>';let am=$('aMes').value||today().slice(0,7),agg={};month(am).filter(x=>x.type==='despesa').forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);$('categorias').innerHTML=Object.entries(agg).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="entry"><span>${esc(k)}</span><b>${eur(v)}</b></div>`).join('')||'<p class="muted">Sem despesas neste mês.</p>';let g=month(am).filter(x=>x.category==='Jogos e Apostas'),spent=g.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0),won=g.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0);$('jogos').innerHTML=`<div class="entry"><span>Gastos</span><b>${eur(spent)}</b></div><div class="entry"><span>Ganhos</span><b>${eur(won)}</b></div><div class="entry"><span>Resultado líquido</span><b class="${won>=spent?'positive':'negative'}">${eur(won-spent)}</b></div>`;renderPlanning();drawDonut();drawBars();drawNet()}
+$('tabs').onclick=e=>{let b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));render()};
+$('tipo').onchange=()=>{let t=$('tipo').value;$('destWrap').classList.toggle('hidden',t!=='transferencia');$('catWrap').classList.toggle('hidden',t==='transferencia')};$('categoria').onchange=()=>$('subWrap').classList.toggle('hidden',$('categoria').value!=='Jogos e Apostas');
+$('guardar').onclick=()=>{let type=$('tipo').value,amount=Number($('valor').value),date=$('data').value,description=$('descricao').value.trim(),a=state.accounts.find(x=>x.id===$('conta').value);if(!(amount>0)||!date||!description||!a){alert('Preenche a data, descrição, valor e conta.');return}let category=type==='transferencia'?'Transferência':$('categoria').value;if(type==='transferencia'){let to=state.accounts.find(x=>x.id===$('destino').value);if(!to||to.id===a.id){alert('Escolhe outra conta de destino.');return}if(a.balance<amount&&!confirm('A conta de origem ficará negativa. Continuar?'))return;a.balance-=amount;to.balance+=amount}else if(type==='despesa')a.balance-=amount;else a.balance+=amount;state.movements.push({id:Date.now(),type,amount,date,description,category,subcategory:category==='Jogos e Apostas'?$('sub').value:'',accountId:a.id,accountName:a.name});$('valor').value=$('descricao').value='';save();alert('Movimento guardado.')};
+$('atualizar').onclick=()=>{let a=state.accounts.find(x=>x.id===$('editar').value),v=Number($('novo').value);if(!a||!Number.isFinite(v)||v<0){alert('Indica um saldo válido.');return}a.balance=v;save();alert('Saldo atualizado.')};['fMes','fTipo','aMes'].forEach(id=>$(id).onchange=render);
+$('exportar').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='backup-gestao-familiar.json';a.click();URL.revokeObjectURL(u)};
+$('importar').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.accounts)||!Array.isArray(d.movements))throw Error();if(!confirm('A importação substitui os dados atuais. Continuar?'))return;d.budgets=d.budgets||{};d.planned=Array.isArray(d.planned)?d.planned:[];d.goals=Array.isArray(d.goals)?d.goals:[];d.snapshots=Array.isArray(d.snapshots)?d.snapshots:[];state=d;save();alert('Backup importado com os saldos e movimentos do ficheiro.')}catch(err){alert('Backup inválido.')}e.target.value=''};
+$('budgetAdd').onclick=()=>{let k=$('budgetCat').value,v=Number($('budgetVal').value);if(!(v>0)){alert('Indica um limite válido.');return}state.budgets[k]=v;$('budgetVal').value='';save()};$('planAdd').onclick=()=>{let name=$('planDesc').value.trim(),amount=Number($('planVal').value),date=$('planDate').value;if(!name||!(amount>0)||!date){alert('Preenche descrição, valor e data.');return}state.planned.push({id:Date.now(),name,amount,date});$('planDesc').value=$('planVal').value='';save()};$('goalAdd').onclick=()=>{let name=$('goalName').value.trim(),target=Number($('goalTarget').value),saved=Number($('goalSaved').value)||0;if(!name||!(target>0)||saved<0){alert('Preenche o objetivo e os valores.');return}state.goals.push({id:Date.now(),name,target,saved});$('goalName').value=$('goalTarget').value='';$('goalSaved').value='0';save()};$('planeamento').onclick=e=>{let b=e.target.closest('[data-delbudget],[data-delplan],[data-delgoal]');if(!b)return;if(b.dataset.delbudget)delete state.budgets[b.dataset.delbudget];if(b.dataset.delplan)state.planned=state.planned.filter(x=>String(x.id)!==b.dataset.delplan);if(b.dataset.delgoal)state.goals=state.goals.filter(x=>String(x.id)!==b.dataset.delgoal);save()};$('periodo').onchange=render;
+
+function notify(msg){let t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(notify._tm);notify._tm=setTimeout(()=>t.classList.remove('show'),2400)}
+function fmtDate(d){if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return esc(d||'');const [y,m,day]=d.split('-');return `${day}/${m}/${y}`}
+$('fCat').innerHTML='<option value="">Todas</option>'+cats.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+
+// Substituir item() para mostrar data legível DD/MM/AAAA e permitir eliminar movimentos com reversão de saldo
+item = function(x, canDelete=false){
+  let s=x.type==='despesa'?'−':x.type==='receita'?'+':'↔';
+  let delBtn = canDelete ? `<button class="del-btn" data-delmov="${esc(x.id)}" title="Eliminar movimento">✕</button>` : '';
+  return `<div class="entry"><div><b>${esc(x.description)}</b><div class="small muted">${fmtDate(x.date)} · <span class="badge-cat">${esc(x.category)}</span> ${esc(x.accountName)}</div></div><div class="entry-actions"><b class="${x.type==='receita'?'positive':x.type==='despesa'?'negative':''}">${s}${eur(x.amount)}</b>${delBtn}</div></div>`;
+};
+
+// Atualizar render para suportar filtro por categoria e botão eliminar no histórico
+render = function(){
+  let m=month(today().slice(0,7)),r=m.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0),d=m.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0);
+  $('total').textContent=eur(state.accounts.reduce((s,a)=>s+(Number(a.balance)||0),0));
+  $('receitas').textContent=eur(r);
+  $('despesas').textContent=eur(d);
+  $('saldo').textContent=eur(r-d);
+  $('resumo').innerHTML=$('lista').innerHTML=state.accounts.map(a=>`<div class="entry"><span>${esc(a.name)}<div class="small muted">${esc(a.kind)}</div></span><b>${eur(a.balance)}</b></div>`).join('');
+  $('ultimos').innerHTML=state.movements.slice().sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)).slice(0,5).map(x=>item(x,false)).join('')||'<p class="muted">Ainda não existem movimentos.</p>';
+  let fm=$('fMes').value||today().slice(0,7),ft=$('fTipo').value,fc=$('fCat').value;
+  $('historico').innerHTML=state.movements.filter(x=>x.date.startsWith(fm)&&(!ft||x.type===ft)&&(!fc||x.category===fc)).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)).map(x=>item(x,true)).join('')||'<p class="muted">Sem movimentos neste filtro.</p>';
+  let am=$('aMes').value||today().slice(0,7),agg={};month(am).filter(x=>x.type==='despesa').forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);
+  $('categorias').innerHTML=Object.entries(agg).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="entry"><span>${esc(k)}</span><b>${eur(v)}</b></div>`).join('')||'<p class="muted">Sem despesas neste mês.</p>';
+  let g=month(am).filter(x=>x.category==='Jogos e Apostas'),spent=g.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0),won=g.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0);
+  $('jogos').innerHTML=`<div class="entry"><span>Gastos</span><b>${eur(spent)}</b></div><div class="entry"><span>Ganhos</span><b>${eur(won)}</b></div><div class="entry"><span>Resultado líquido</span><b class="${won>=spent?'positive':'negative'}">${eur(won-spent)}</b></div>`;
+  renderPlanning();drawDonut();drawBars();drawNet();
+};
+
+// Re-associar guardar com feedback toast e permitir valores negativos apenas onde faz sentido
+$('guardar').onclick=()=>{
+  let type=$('tipo').value,amount=Number($('valor').value),date=$('data').value,description=$('descricao').value.trim(),a=state.accounts.find(x=>x.id===$('conta').value);
+  if(!(amount>0)||!date||!description||!a){notify('Preenche data, descrição, valor e conta.');return}
+  let category=type==='transferencia'?'Transferência':$('categoria').value;
+  if(type==='transferencia'){
+    let to=state.accounts.find(x=>x.id===$('destino').value);
+    if(!to||to.id===a.id){notify('Escolhe outra conta de destino.');return}
+    if(a.balance<amount&&!confirm('A conta de origem ficará negativa. Continuar?'))return;
+    a.balance=Number((a.balance-amount).toFixed(2));
+    to.balance=Number((to.balance+amount).toFixed(2));
+  }else if(type==='despesa'){
+    a.balance=Number((a.balance-amount).toFixed(2));
+  }else{
+    a.balance=Number((a.balance+amount).toFixed(2));
+  }
+  state.movements.push({id:Date.now(),type,amount,date,description,category,subcategory:category==='Jogos e Apostas'?$('sub').value:'',accountId:a.id,accountName:a.name});
+  $('valor').value=$('descricao').value='';
+  save();
+  notify('Movimento guardado.');
+};
+
+$('atualizar').onclick=()=>{
+  let a=state.accounts.find(x=>x.id===$('editar').value),v=Number($('novo').value);
+  if(!a||!Number.isFinite(v)){notify('Indica um saldo válido.');return}
+  a.balance=Number(v.toFixed(2));
+  $('novo').value='';
+  save();
+  notify('Saldo atualizado.');
+};
+
+$('historico').onclick=e=>{
+  let btn=e.target.closest('[data-delmov]');
+  if(!btn)return;
+  let id=btn.dataset.delmov;
+  let idx=state.movements.findIndex(x=>String(x.id)===String(id));
+  if(idx===-1)return;
+  let mov=state.movements[idx];
+  if(!confirm(`Eliminar "${mov.description}" (${eur(mov.amount)}) e repor o saldo?`))return;
+  let acc=state.accounts.find(x=>x.id===mov.accountId);
+  if(acc){
+    if(mov.type==='despesa')acc.balance=Number((acc.balance+mov.amount).toFixed(2));
+    else if(mov.type==='receita')acc.balance=Number((acc.balance-mov.amount).toFixed(2));
+    else if(mov.type==='transferencia'){
+      acc.balance=Number((acc.balance+mov.amount).toFixed(2));
+      let to=state.accounts.find(x=>x.id===mov.toAccountId);
+      if(to)to.balance=Number((to.balance-mov.amount).toFixed(2));
+    }
+  }
+  state.movements.splice(idx,1);
+  save();
+  notify('Movimento eliminado.');
+};
+
+['fMes','fTipo','fCat','aMes'].forEach(id=>$(id).onchange=render);
+if(!state.snapshots.length)state.snapshots.push({date:today(),total:state.accounts.reduce((t,a)=>t+(Number(a.balance)||0),0)});
+render();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+
+(function(){
+  const curYear = today().slice(0,4);
+  const yearsSet = new Set([curYear]);
+  state.movements.forEach(x=>{ if(x.date && x.date.length>=4) yearsSet.add(x.date.slice(0,4)); });
+  const yearsSorted = Array.from(yearsSet).sort((a,b)=>b.localeCompare(a));
+  $('aAno').innerHTML = yearsSorted.map(y=>`<option value="${esc(y)}">${esc(y)}</option>`).join('');
+  if(!$('aAno').value) $('aAno').value = curYear;
+
+  function filteredExpenses(){
+    const modo = $('aModo').value || 'mes';
+    if(modo === 'ano'){
+      const y = $('aAno').value || curYear;
+      return {
+        label: `Ano ${y}`,
+        list: state.movements.filter(x=>x.type==='despesa' && x.date && x.date.startsWith(y+'-'))
+      };
+    }
+    const m = $('aMes').value || today().slice(0,7);
+    const [yy, mm] = m.split('-');
+    return {
+      label: mm && yy ? `${mm}/${yy}` : m,
+      list: movementsInYM(m).filter(x=>x.type==='despesa')
+    };
+  }
+
+  const origDrawDonut = drawDonut;
+  drawDonut = function(){
+    const modo = $('aModo').value || 'mes';
+    if(modo === 'mes') return origDrawDonut();
+    let c=$('donut'),ctx=c.getContext('2d'),w=c.clientWidth||300,h=220,dpr=devicePixelRatio||1;
+    c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
+    const {list} = filteredExpenses();
+    let agg={};
+    list.forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);
+    let a=Object.entries(agg).sort((x,y)=>y[1]-x[1]),sum=a.reduce((t,x)=>t+x[1],0);
+    if(!sum){ctx.fillStyle='#687873';ctx.textAlign='center';ctx.font='14px system-ui';ctx.fillText('Sem despesas neste ano',w/2,112);return}
+    let colors=['#1d6656','#77a99a','#e0a45a','#6286a5','#b97878','#9a86b6','#a6a65d','#6d8790'];
+    let start=-Math.PI/2;
+    a.forEach((x,i)=>{let end=start+x[1]/sum*Math.PI*2;ctx.beginPath();ctx.arc(w/2,105,78,start,end);ctx.arc(w/2,105,43,end,start,true);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();start=end});
+    ctx.fillStyle='#172522';ctx.textAlign='center';ctx.font='bold 16px system-ui';ctx.fillText(eur(sum),w/2,110);
+    ctx.font='11px system-ui';ctx.fillStyle='#687873';ctx.fillText('Total anual',w/2,128);
+  };
+
+  const origRender = render;
+  render = function(){
+    origRender();
+    const modo = $('aModo').value || 'mes';
+    $('aMesWrap').classList.toggle('hidden', modo!=='mes');
+    $('aAnoWrap').classList.toggle('hidden', modo!=='ano');
+    const {label, list} = filteredExpenses();
+    const agg = {};
+    list.forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);
+    const entries = Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+    const totalCat = entries.reduce((s,[,v])=>s+v,0);
+    $('aResumoTotal').textContent = entries.length ? `Total em ${label}: ${eur(totalCat)} (${entries.length} ${entries.length===1?'categoria':'categorias'})` : `Sem despesas registadas em ${label}.`;
+    $('categorias').innerHTML = entries.map(([k,v])=>{
+      const pct = totalCat>0 ? ((v/totalCat)*100).toFixed(1).replace('.',',') : '0,0';
+      return `<div class="entry"><span><span class="badge-cat">${pct}%</span> ${esc(k)}</span><b>${eur(v)}</b></div>`;
+    }).join('') || `<p class="muted">Sem despesas neste ${modo==='ano'?'ano':'mês'}.</p>`;
+    drawDonut();
+  };
+
+  ['aModo','aMes','aAno'].forEach(id=>$(id).onchange=render);
+  render();
+})();
+
+(function(){
+  const PALETTE = ['#1d6656','#77a99a','#e0a45a','#6286a5','#b97878','#9a86b6','#a6a65d','#6d8790','#3d8b74','#c98850'];
+  const BACKUP_KEY = 'gestaoFamiliarLastBackup';
+
+  function updateBackupStatus(){
+    const el = $('backupStatus');
+    if(!el) return;
+    const last = localStorage.getItem(BACKUP_KEY);
+    if(!last){
+      el.classList.add('stale');
+      el.innerHTML = 'Ainda não exportaste um backup neste dispositivo. <b>Recomendado:</b> guarda uma cópia JSON.';
+      return;
+    }
+    const lastDate = new Date(last);
+    const days = Math.floor((Date.now() - lastDate.getTime()) / 86400000);
+    const fmt = lastDate.toLocaleDateString('pt-PT');
+    if(days >= 14){
+      el.classList.add('stale');
+      el.innerHTML = `Último backup exportado em <b>${fmt}</b> (há ${days} dias). Convém exportar uma nova cópia.`;
+    } else {
+      el.classList.remove('stale');
+      el.innerHTML = `Último backup exportado em <b>${fmt}</b>${days===0?' (hoje)':days===1?' (ontem)':` (há ${days} dias)`}.`;
+    }
+  }
+
+  // Interceptar exportar para registar data do último backup
+  const origExportClick = $('exportar').onclick;
+  $('exportar').onclick = function(){
+    if(origExportClick) origExportClick();
+    localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+    updateBackupStatus();
+    notify('Backup exportado e data registada.');
+  };
+
+  // Melhorar renderPlanning com destaque de prazos nas despesas futuras e botão + Reforçar nos objetivos
+  const origRenderPlanning = renderPlanning;
+  renderPlanning = function(){
+    let m = today().slice(0,7);
+    $('budgets').innerHTML = Object.entries(state.budgets).map(([k,v])=>{
+      let used = month(m).filter(x=>x.type==='despesa'&&x.category===k).reduce((t,x)=>t+x.amount,0);
+      let pct = v>0 ? Math.min(100, used/v*100) : 0;
+      return `<div class="entry"><div style="flex:1"><b>${esc(k)}</b><small class="muted">${eur(used)} de ${eur(v)}</small><div class="progress"><span style="width:${pct}%;background:${used>v?'#b23b3b':'#1d6656'}"></span></div></div><button data-delbudget="${esc(k)}" style="background:#eef3f0;color:#173b35">×</button></div>`;
+    }).join('') || '<p class="muted">Ainda não definiste orçamentos.</p>';
+
+    const todayStr = today();
+    const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+    $('planned').innerHTML = state.planned.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{
+      let badge = '';
+      if(x.date && /^\d{4}-\d{2}-\d{2}$/.test(x.date)){
+        const diffDays = Math.round((new Date(x.date + 'T00:00:00').getTime() - todayMs) / 86400000);
+        if(diffDays < 0) badge = `<span class="badge-due">Atrasada (${Math.abs(diffDays)}d)</span>`;
+        else if(diffDays === 0) badge = `<span class="badge-warn">Hoje</span>`;
+        else if(diffDays <= 15) badge = `<span class="badge-warn">Em ${diffDays}d</span>`;
+      }
+      return `<div class="entry"><div><b>${esc(x.name)}</b>${badge}<small class="muted">${fmtDate(x.date)} · ${eur(x.amount)}</small></div><button data-delplan="${esc(x.id)}" style="background:#eef3f0;color:#173b35">×</button></div>`;
+    }).join('') || '<p class="muted">Sem despesas futuras registadas.</p>';
+
+    $('goals').innerHTML = state.goals.map(x=>{
+      let pct = x.target>0 ? Math.min(100, x.saved/x.target*100) : 0;
+      let doneBadge = x.saved >= x.target && x.target > 0 ? '<span class="badge-ok">Concluído</span>' : '';
+      return `<div class="entry"><div style="flex:1"><b>${esc(x.name)}</b>${doneBadge}<small class="muted">${eur(x.saved)} de ${eur(x.target)} (${pct.toFixed(0)}%)</small><div class="progress"><span style="width:${pct}%"></span></div></div><div class="entry-actions"><button class="goal-btn" data-addgoal="${esc(x.id)}">+ Reforçar</button><button data-delgoal="${esc(x.id)}" style="background:#eef3f0;color:#173b35">×</button></div></div>`;
+    }).join('') || '<p class="muted">Ainda não criaste objetivos.</p>';
+  };
+
+  // Tratar clique em + Reforçar objetivo
+  const origPlanClick = $('planeamento').onclick;
+  $('planeamento').onclick = function(e){
+    const addBtn = e.target.closest('[data-addgoal]');
+    if(addBtn){
+      const id = addBtn.dataset.addgoal;
+      const goal = state.goals.find(g=>String(g.id)===String(id));
+      if(!goal) return;
+      const raw = prompt(`Quanto queres reforçar em "${goal.name}" (€)?`, '');
+      if(raw === null) return;
+      const val = Number(String(raw).replace(',', '.'));
+      if(!(val > 0)){ notify('Indica um valor válido para reforçar.'); return; }
+      goal.saved = Number(((Number(goal.saved)||0) + val).toFixed(2));
+      save();
+      notify(`Reforço de ${eur(val)} adicionado a "${goal.name}".`);
+      return;
+    }
+    if(origPlanClick) origPlanClick(e);
+  };
+
+  // Legenda do gráfico Donut sincronizada com vista mensal ou anual
+  const prevDrawDonut = drawDonut;
+  drawDonut = function(){
+    prevDrawDonut();
+    const legendEl = $('donutLegend');
+    if(!legendEl) return;
+    const modo = $('aModo') ? ($('aModo').value || 'mes') : 'mes';
+    let list = [];
+    if(modo === 'ano'){
+      const y = $('aAno').value || today().slice(0,4);
+      list = state.movements.filter(x=>x.type==='despesa' && x.date && x.date.startsWith(y+'-'));
+    } else {
+      const m = $('aMes').value || today().slice(0,7);
+      list = state.movements.filter(x=>x.type==='despesa' && x.date && x.date.startsWith(m));
+    }
+    const agg = {};
+    list.forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);
+    const sorted = Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+    const total = sorted.reduce((s,[,v])=>s+v,0);
+    if(!sorted.length){
+      legendEl.innerHTML = '';
+      return;
+    }
+    legendEl.innerHTML = sorted.map(([cat, val], idx)=>{
+      const color = PALETTE[idx % PALETTE.length];
+      const pct = total > 0 ? Math.round((val/total)*100) : 0;
+      return `<div class="legend-item"><div class="legend-left"><span class="legend-dot" style="background:${color}"></span><span class="legend-name" title="${esc(cat)}">${esc(cat)}</span></div><span class="legend-val">${pct}% · ${eur(val)}</span></div>`;
+    }).join('');
+  };
+
+  // Resumo rápido no topo do Histórico + atualização do estado de backup
+  const prevRender = render;
+  render = function(){
+    prevRender();
+    const fm = $('fMes').value || today().slice(0,7);
+    const ft = $('fTipo').value;
+    const fc = $('fCat').value;
+    const filtered = state.movements.filter(x=>x.date.startsWith(fm)&&(!ft||x.type===ft)&&(!fc||x.category===fc));
+    const sumEl = $('histSummary');
+    if(sumEl){
+      if(!filtered.length){
+        sumEl.classList.add('hidden');
+      } else {
+        sumEl.classList.remove('hidden');
+        const totRec = filtered.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0);
+        const totDesp = filtered.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0);
+        const totTransf = filtered.filter(x=>x.type==='transferencia').reduce((s,x)=>s+x.amount,0);
+        let resumoValor = '';
+        if(ft === 'despesa') resumoValor = `Total despesas: <b class="negative">−${eur(totDesp)}</b>`;
+        else if(ft === 'receita') resumoValor = `Total receitas: <b class="positive">+${eur(totRec)}</b>`;
+        else if(ft === 'transferencia') resumoValor = `Total transferências: <b>${eur(totTransf)}</b>`;
+        else {
+          const parts = [];
+          if(totDesp > 0) parts.push(`<span class="negative">−${eur(totDesp)}</span>`);
+          if(totRec > 0) parts.push(`<span class="positive">+${eur(totRec)}</span>`);
+          resumoValor = parts.length ? `Soma: ${parts.join(' · ')}` : `Transferências: <b>${eur(totTransf)}</b>`;
+        }
+        sumEl.innerHTML = `<span><b>${filtered.length}</b> ${filtered.length===1?'movimento':'movimentos'}</span><span>${resumoValor}</span>`;
+      }
+    }
+    updateBackupStatus();
+  };
+
+  render();
+})();
+
+(function(){
+  const BET_CATS = ['Apostas'];
+  const LOT_CATS = ['Jogos e Lotarias'];
+  const LEGACY_CAT = 'Jogos e Apostas';
+
+  function isBetMove(x){
+    if(!x) return false;
+    if(BET_CATS.includes(x.category)) return true;
+    if(x.category === LEGACY_CAT){
+      const sub = String(x.subcategory||'').toLowerCase();
+      const desc = String(x.description||'').toLowerCase();
+      return sub.includes('aposta') || sub.includes('casino') || sub.includes('poker') || desc.includes('aposta') || desc.includes('bet');
+    }
+    return false;
+  }
+
+  function isLotteryMove(x){
+    if(!x) return false;
+    if(LOT_CATS.includes(x.category)) return true;
+    if(x.category === LEGACY_CAT){
+      return !isBetMove(x);
+    }
+    return false;
+  }
+
+  function calcStats(list, pred){
+    const items = list.filter(pred);
+    const spent = items.filter(x=>x.type==='despesa').reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const won = items.filter(x=>x.type==='receita').reduce((s,x)=>s+(Number(x.amount)||0),0);
+    return { spent, won, net: won - spent, count: items.length };
+  }
+
+  // Atualizar visibilidade de subWrap para ambas as categorias
+  $('categoria').onchange = function(){
+    const v = $('categoria').value;
+    const show = (v === 'Apostas' || v === 'Jogos e Lotarias' || v === LEGACY_CAT);
+    $('subWrap').classList.toggle('hidden', !show);
+    if(v === 'Apostas'){
+      $('sub').innerHTML = '<option>Apostas desportivas</option><option>Casino / Poker</option><option>Outros</option>';
+    } else if(v === 'Jogos e Lotarias' || v === LEGACY_CAT){
+      $('sub').innerHTML = '<option>Euromilhões</option><option>Raspadinhas</option><option>Totoloto / M1lhão</option><option>Outros jogos</option>';
+    }
+  };
+
+  // Preservar subcategoria ao guardar movimento
+  const origGuardar = $('guardar').onclick;
+  $('guardar').onclick = function(){
+    const type = $('tipo').value;
+    const cat = type === 'transferencia' ? 'Transferência' : $('categoria').value;
+    const hadSub = (cat === 'Apostas' || cat === 'Jogos e Lotarias' || cat === LEGACY_CAT);
+    const subVal = hadSub ? ($('sub').value || '') : '';
+    const beforeLen = state.movements.length;
+    if(origGuardar) origGuardar();
+    if(state.movements.length > beforeLen && hadSub){
+      state.movements[state.movements.length - 1].subcategory = subVal;
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+  };
+
+  // Atualizar renderização de #jogos para separar Apostas e Jogos e Lotarias (respeitando vista mensal ou anual)
+  const prevRenderJogos = render;
+  render = function(){
+    prevRenderJogos();
+    const modo = $('aModo') ? ($('aModo').value || 'mes') : 'mes';
+    let baseList = [];
+    let periodoLabel = '';
+    if(modo === 'ano'){
+      const y = $('aAno') ? ($('aAno').value || today().slice(0,4)) : today().slice(0,4);
+      baseList = state.movements.filter(x=>x.date && x.date.startsWith(y+'-'));
+      periodoLabel = `Ano ${y}`;
+    } else {
+      const m = $('aMes') ? ($('aMes').value || today().slice(0,7)) : today().slice(0,7);
+      baseList = month(m);
+      const [yy, mm] = m.split('-');
+      periodoLabel = yy && mm ? `${mm}/${yy}` : m;
+    }
+
+    const bet = calcStats(baseList, isBetMove);
+    const lot = calcStats(baseList, isLotteryMove);
+    const totSpent = bet.spent + lot.spent;
+    const totWon = bet.won + lot.won;
+    const totNet = totWon - totSpent;
+
+    $('jogos').innerHTML = `
+      <div class="small muted" style="margin-bottom:6px">Período: <b>${esc(periodoLabel)}</b></div>
+      <div class="split-grid">
+        <div class="split-box">
+          <h3>Apostas</h3>
+          <div class="entry"><span>Gastos</span><b class="negative">−${eur(bet.spent)}</b></div>
+          <div class="entry"><span>Ganhos</span><b class="positive">+${eur(bet.won)}</b></div>
+          <div class="entry"><span>Resultado líquido</span><b class="${bet.net>=0?'positive':'negative'}">${eur(bet.net)}</b></div>
+        </div>
+        <div class="split-box">
+          <h3>Jogos e Lotarias (ex.: Euromilhões)</h3>
+          <div class="entry"><span>Gastos</span><b class="negative">−${eur(lot.spent)}</b></div>
+          <div class="entry"><span>Ganhos</span><b class="positive">+${eur(lot.won)}</b></div>
+          <div class="entry"><span>Resultado líquido</span><b class="${lot.net>=0?'positive':'negative'}">${eur(lot.net)}</b></div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:8px"><span><b>Total combinado (Apostas + Jogos)</b></span><b class="${totNet>=0?'positive':'negative'}">Gastos: ${eur(totSpent)} · Líquido: ${eur(totNet)}</b></div>
+    `;
+  };
+
+  render();
+})();
+
+(function(){
+  let selectedCategory = '';
+
+  function getPeriodExpenses(){
+    const modo = $('aModo') ? ($('aModo').value || 'mes') : 'mes';
+    if(modo === 'ano'){
+      const y = $('aAno') ? ($('aAno').value || today().slice(0,4)) : today().slice(0,4);
+      return {
+        modo,
+        label: `Ano ${y}`,
+        list: state.movements.filter(x=>x.type==='despesa' && x.date && x.date.startsWith(y+'-'))
+      };
+    }
+    const m = $('aMes') ? ($('aMes').value || today().slice(0,7)) : today().slice(0,7);
+    const [yy, mm] = m.split('-');
+    return {
+      modo,
+      label: mm && yy ? `${mm}/${yy}` : m,
+      list: movementsInYM(m).filter(x=>x.type==='despesa')
+    };
+  }
+
+  function renderCategoryDrilldown(entries, totalCat, periodLabel){
+    const box = $('catDrilldown');
+    if(!box) return;
+    if(!selectedCategory){
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    const {list} = getPeriodExpenses();
+    const movs = list
+      .filter(x=>x.category === selectedCategory)
+      .sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id));
+
+    if(!movs.length){
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="cat-drill-head"><h3>${esc(selectedCategory)} · ${esc(periodLabel)}</h3><button type="button" class="close-drill-btn" id="closeCatDrill">Fechar</button></div><p class="small muted" style="margin:0">Não existem movimentos nesta categoria para o período selecionado. Clica noutra categoria para ver os movimentos.</p>`;
+      return;
+    }
+
+    const sumCat = movs.reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const pct = totalCat > 0 ? ((sumCat/totalCat)*100).toFixed(1).replace('.',',') : '0,0';
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div class="cat-drill-head">
+        <div>
+          <h3>${esc(selectedCategory)} <span class="badge-cat">${pct}% do total</span></h3>
+          <div class="small muted">${esc(periodLabel)} · ${movs.length} ${movs.length===1?'movimento':'movimentos'} · Total: <b class="negative">−${eur(sumCat)}</b></div>
+        </div>
+        <button type="button" class="close-drill-btn" id="closeCatDrill">Fechar</button>
+      </div>
+      <div>${movs.map(x=>item(x,false)).join('')}</div>
+    `;
+  }
+
+  const prevRenderDrill = render;
+  render = function(){
+    prevRenderDrill();
+    const {modo, label, list} = getPeriodExpenses();
+    const agg = {};
+    list.forEach(x=>agg[x.category]=(agg[x.category]||0)+x.amount);
+    const entries = Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+    const totalCat = entries.reduce((s,[,v])=>s+v,0);
+
+    $('aResumoTotal').textContent = entries.length
+      ? `Total em ${label}: ${eur(totalCat)} (${entries.length} ${entries.length===1?'categoria':'categorias'}) — clica numa categoria para ver os movimentos.`
+      : `Sem despesas registadas em ${label}.`;
+
+    $('categorias').innerHTML = entries.map(([k,v])=>{
+      const pct = totalCat>0 ? ((v/totalCat)*100).toFixed(1).replace('.',',') : '0,0';
+      const isAct = selectedCategory === k ? ' active-cat' : '';
+      return `<div class="entry cat-row${isAct}" data-drillcat="${esc(k)}" title="Ver movimentos de ${esc(k)}"><span><span class="badge-cat">${pct}%</span> ${esc(k)}</span><b>${eur(v)}</b></div>`;
+    }).join('') || `<p class="muted">Sem despesas neste ${modo==='ano'?'ano':'mês'}.</p>`;
+
+    renderCategoryDrilldown(entries, totalCat, label);
+  };
+
+  $('categorias').addEventListener('click', function(e){
+    const row = e.target.closest('[data-drillcat]');
+    if(!row) return;
+    const cat = row.dataset.drillcat;
+    selectedCategory = (selectedCategory === cat) ? '' : cat;
+    render();
+  });
+
+  $('catDrilldown').addEventListener('click', function(e){
+    if(e.target.closest('#closeCatDrill')){
+      selectedCategory = '';
+      render();
+    }
+  });
+
+  ['aModo','aMes','aAno'].forEach(id=>{
+    if($(id)) $(id).addEventListener('change', render);
+  });
+
+  render();
+})();
+
+(function(){
+  const CYCLE_CFG_KEY = 'gestaoFamiliarCycleCfg';
+  const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  // Inserir caixa de resumo executivo no topo da Análise
+  const analisePanel = document.getElementById('analise');
+  if(analisePanel && !document.getElementById('resumoExecutivoAnalise')){
+    const firstCard = analisePanel.querySelector('.card');
+    if(firstCard){
+      const box = document.createElement('div');
+      box.id = 'resumoExecutivoAnalise';
+      box.className = 'summary-mini';
+      box.style.marginTop = '10px';
+      firstCard.insertBefore(box, $('aResumoTotal'));
+    }
+  }
+
+  function loadCycleCfg(){
+    try{
+      const raw = JSON.parse(localStorage.getItem(CYCLE_CFG_KEY));
+      if(raw && (raw.mode==='salario' || raw.mode==='civil')){
+        return { mode: raw.mode, day: Math.min(31, Math.max(1, Number(raw.day)||0)), manual: !!raw.manual };
+      }
+    }catch(e){}
+    return { mode: 'salario', day: 0, manual: false };
+  }
+  function saveCycleCfg(cfg){
+    localStorage.setItem(CYCLE_CFG_KEY, JSON.stringify(cfg));
+  }
+
+  function findLatestSalaryMovement(){
+    const salMoves = state.movements
+      .filter(x => x && x.type === 'receita' && (x.category === 'Salário' || /sal[aá]rio|ordenado|vencimento/i.test(String(x.description||''))))
+      .sort((a,b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id));
+    return salMoves[0] || null;
+  }
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function daysInMonth(y, m1to12){ return new Date(y, m1to12, 0).getDate(); }
+  function formatMonthName(ym){
+    const [y, m] = ym.split('-').map(Number);
+    if(!y || !m) return ym;
+    return `${MONTHS_PT[m-1]} ${y}`;
+  }
+
+  function getCycleBoundsForYM(ym){
+    const cfg = loadCycleCfg();
+    const [y, m] = ym.split('-').map(Number);
+    const firstDay = `${y}-${pad2(m)}-01`;
+    const lastDay = `${y}-${pad2(m)}-${pad2(daysInMonth(y, m))}`;
+
+    if(cfg.mode === 'civil'){
+      return { start: firstDay, end: lastDay, mode: 'civil', day: 1, hasSalaryStart: false, label: formatMonthName(ym) };
+    }
+
+    const latestSal = findLatestSalaryMovement();
+    // 1) Se existe um salário registado neste mês YYYY-MM, o novo ciclo começa na data desse salário
+    if(!cfg.manual && latestSal && /^\d{4}-\d{2}-\d{2}$/.test(latestSal.date) && latestSal.date.startsWith(ym + '-')){
+      return {
+        start: latestSal.date,
+        end: lastDay,
+        mode: 'salario',
+        day: Number(latestSal.date.slice(8,10)),
+        hasSalaryStart: true,
+        label: formatMonthName(ym)
+      };
+    }
+
+    // 2) Se há dia configurado manualmente ou pelo último salário
+    const chosenDay = cfg.day || (latestSal && /^\d{4}-\d{2}-\d{2}$/.test(latestSal.date) ? Number(latestSal.date.slice(8,10)) : 0);
+    if(chosenDay > 1){
+      if(latestSal && /^\d{4}-\d{2}-\d{2}$/.test(latestSal.date) && latestSal.date.startsWith(ym + '-')){
+        return {
+          start: latestSal.date,
+          end: lastDay,
+          mode: 'salario',
+          day: Number(latestSal.date.slice(8,10)),
+          hasSalaryStart: true,
+          label: formatMonthName(ym)
+        };
+      }
+      const dClamp = Math.min(chosenDay, daysInMonth(y, m));
+      return {
+        start: `${y}-${pad2(m)}-${pad2(dClamp)}`,
+        end: lastDay,
+        mode: 'salario',
+        day: chosenDay,
+        hasSalaryStart: false,
+        label: formatMonthName(ym)
+      };
+    }
+
+    return { start: firstDay, end: lastDay, mode: 'salario', day: 1, hasSalaryStart: false, label: formatMonthName(ym) };
+  }
+
+  function getCycleRange(ym){
+    return getCycleBoundsForYM(ym);
+  }
+
+  // Devolve apenas os movimentos dentro do ciclo [start, end] do mês ym
+  function movementsInYM(ym){
+    const { start, end } = getCycleBoundsForYM(ym);
+    return state.movements.filter(x => x && x.date && x.date >= start && x.date <= end);
+  }
+
+  function syncCycleUI(){
+    const cfg = loadCycleCfg();
+    const curYM = today().slice(0,7);
+    const range = getCycleBoundsForYM(curYM);
+    if($('cycleMode')) $('cycleMode').value = cfg.mode;
+    if($('salaryDay')){
+      $('salaryDay').value = range.day || 1;
+      $('salaryDay').disabled = (cfg.mode === 'civil');
+    }
+    if($('autoSalaryBtn')){
+      $('autoSalaryBtn').disabled = (cfg.mode === 'civil');
+    }
+    const lbl = $('cycleLabel');
+    if(lbl){
+      if(cfg.mode === 'civil'){
+        lbl.innerHTML = `<span class="cycle-pill">${esc(range.label)} · Mês civil</span> <b>${fmtDate(range.start)}</b> a <b>${fmtDate(range.end)}</b>`;
+      } else if(range.hasSalaryStart){
+        lbl.innerHTML = `<span class="cycle-pill">Novo ciclo · ${esc(range.label)}</span> Desde o salário de <b>${fmtDate(range.start)}</b> até <b>${fmtDate(range.end)}</b>`;
+      } else if(range.day > 1){
+        lbl.innerHTML = `<span class="cycle-pill">Ciclo · ${esc(range.label)}</span> Desde dia <b>${range.day}</b> (${fmtDate(range.start)} a ${fmtDate(range.end)})`;
+      } else {
+        lbl.innerHTML = `<span class="cycle-pill">${esc(range.label)}</span> <b>${fmtDate(range.start)}</b> a <b>${fmtDate(range.end)}</b>`;
+      }
+    }
+    if($('aMesLabel')){
+      $('aMesLabel').textContent = cfg.mode === 'civil' ? 'Mês' : 'Ciclo / Mês';
+    }
+  }
+
+  const curYMInit = today().slice(0,7);
+  if($('aMes')) $('aMes').value = curYMInit;
+  if($('fMes')) $('fMes').value = curYMInit;
+
+  month = function(m){
+    return movementsInYM(m);
+  };
+
+  drawBars = function(){
+    let c=$('barras'),ctx=c.getContext('2d'),w=c.clientWidth||300,h=220,dpr=devicePixelRatio||1;
+    c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
+    let n=Number($('periodo').value)||6,now=new Date(),labels=[];
+    for(let i=n-1;i>=0;i--){
+      let d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      labels.push(d.getFullYear()+'-'+pad2(d.getMonth()+1));
+    }
+    let vals=labels.map(m=>movementsInYM(m).filter(x=>x.type==='despesa').reduce((t,x)=>t+x.amount,0));
+    let max=Math.max(10,...vals)*1.15,left=34,base=184,top=14,slot=(w-left-8)/n,bw=Math.max(8,slot*.58);
+    ctx.font='10px system-ui';
+    labels.forEach((m,i)=>{
+      let x=left+i*slot+(slot-bw)/2,bh=vals[i]/max*(base-top);
+      ctx.fillStyle='#1d6656';ctx.fillRect(x,base-bh,bw,bh);
+      ctx.fillStyle='#687873';ctx.textAlign='center';ctx.fillText(m.slice(5),x+bw/2,202);
+      if(vals[i]>0)ctx.fillText(Math.round(vals[i]),x+bw/2,base-bh-5);
+    });
+    ctx.strokeStyle='#dce5e0';ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(w-4,base);ctx.stroke();
+  };
+
+  const prevRenderCycle = render;
+  render = function(){
+    syncCycleUI();
+    prevRenderCycle();
+
+    const curYM = today().slice(0,7);
+    const curMovs = movementsInYM(curYM);
+    const r = curMovs.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0);
+    const d = curMovs.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0);
+    $('receitas').textContent = eur(r);
+    $('despesas').textContent = eur(d);
+    $('saldo').textContent = eur(r-d);
+
+    const fm = $('fMes').value || curYM;
+    const ft = $('fTipo').value;
+    const fc = $('fCat').value;
+    const fRange = getCycleBoundsForYM(fm);
+    const filteredHist = movementsInYM(fm)
+      .filter(x => (!ft||x.type===ft) && (!fc||x.category===fc))
+      .sort((a,b) => b.date.localeCompare(a.date) || Number(b.id)-Number(a.id));
+
+    $('historico').innerHTML = filteredHist.map(x=>item(x,true)).join('') || `<p class="muted">Sem movimentos neste ciclo (${fmtDate(fRange.start)} a ${fmtDate(fRange.end)}).</p>`;
+    const sumEl = $('histSummary');
+    if(sumEl){
+      if(!filteredHist.length){
+        sumEl.classList.add('hidden');
+      } else {
+        sumEl.classList.remove('hidden');
+        const totRec = filteredHist.filter(x=>x.type==='receita').reduce((s,x)=>s+x.amount,0);
+        const totDesp = filteredHist.filter(x=>x.type==='despesa').reduce((s,x)=>s+x.amount,0);
+        const totTransf = filteredHist.filter(x=>x.type==='transferencia').reduce((s,x)=>s+x.amount,0);
+        let resumoValor = '';
+        if(ft === 'despesa') resumoValor = `Total despesas: <b class="negative">−${eur(totDesp)}</b>`;
+        else if(ft === 'receita') resumoValor = `Total receitas: <b class="positive">+${eur(totRec)}</b>`;
+        else if(ft === 'transferencia') resumoValor = `Total transferências: <b>${eur(totTransf)}</b>`;
+        else {
+          const parts = [];
+          if(totDesp > 0) parts.push(`<span class="negative">−${eur(totDesp)}</span>`);
+          if(totRec > 0) parts.push(`<span class="positive">+${eur(totRec)}</span>`);
+          resumoValor = parts.length ? `Soma: ${parts.join(' · ')}` : `Transferências: <b>${eur(totTransf)}</b>`;
+        }
+        sumEl.innerHTML = `<span><b>${filteredHist.length}</b> ${filteredHist.length===1?'movimento':'movimentos'} · <b>${fmtDate(fRange.start)} a ${fmtDate(fRange.end)}</b></span><span>${resumoValor}</span>`;
+      }
+    }
+
+    const box = $('resumoExecutivoAnalise');
+    const modo = $('aModo') ? ($('aModo').value || 'mes') : 'mes';
+    if(modo === 'ano'){
+      const y = $('aAno') ? ($('aAno').value || today().slice(0,4)) : today().slice(0,4);
+      const list = state.movements.filter(x => x && x.date && x.date.startsWith(y + '-'));
+      const desp = list.filter(x=>x.type==='despesa').reduce((s,x)=>s+(Number(x.amount)||0),0);
+      const rec = list.filter(x=>x.type==='receita').reduce((s,x)=>s+(Number(x.amount)||0),0);
+      const saldo = rec - desp;
+      const mediaMes = desp / 12;
+      if(box){
+        box.innerHTML = `
+          <div class="mini-pill"><div class="k">Receitas (${esc(y)})</div><div class="val positive">+${eur(rec)}</div></div>
+          <div class="mini-pill"><div class="k">Despesas (${esc(y)})</div><div class="val negative">−${eur(desp)}</div></div>
+          <div class="mini-pill"><div class="k">Balanço anual</div><div class="val ${saldo>=0?'positive':'negative'}">${eur(saldo)}</div></div>
+          <div class="mini-pill"><div class="k">Média mensal de gastos</div><div class="val">${eur(mediaMes)}</div></div>
+        `;
+      }
+    } else {
+      const am = $('aMes') ? ($('aMes').value || curYM) : curYM;
+      const aRange = getCycleBoundsForYM(am);
+      const list = movementsInYM(am);
+      const desp = list.filter(x=>x.type==='despesa').reduce((s,x)=>s+(Number(x.amount)||0),0);
+      const rec = list.filter(x=>x.type==='receita').reduce((s,x)=>s+(Number(x.amount)||0),0);
+      const saldo = rec - desp;
+      const taxaPoup = rec > 0 ? ((saldo / rec) * 100).toFixed(1).replace('.', ',') + '%' : '—';
+      const lblRange = `${fmtDate(aRange.start)} a ${fmtDate(aRange.end)}`;
+      $('aResumoTotal').textContent = desp > 0
+        ? `Total no ciclo (${lblRange}): ${eur(desp)} — clica numa categoria para ver os movimentos.`
+        : `Sem despesas registadas neste ciclo (${lblRange}).`;
+      if(box){
+        box.innerHTML = `
+          <div class="mini-pill"><div class="k">Receitas do ciclo</div><div class="val positive">+${eur(rec)}</div></div>
+          <div class="mini-pill"><div class="k">Despesas do ciclo</div><div class="val negative">−${eur(desp)}</div></div>
+          <div class="mini-pill"><div class="k">Saldo do ciclo</div><div class="val ${saldo>=0?'positive':'negative'}">${eur(saldo)}</div></div>
+          <div class="mini-pill"><div class="k">Margem / poupança</div><div class="val">${esc(taxaPoup)}</div></div>
+        `;
+      }
+    }
+  };
+
+  const origGuardarCycle = $('guardar').onclick;
+  $('guardar').onclick = function(){
+    const wasType = $('tipo').value;
+    const wasCat = $('categoria').value;
+    const wasDate = $('data').value;
+    const beforeCount = state.movements.length;
+    if(origGuardarCycle) origGuardarCycle();
+    if(state.movements.length > beforeCount && wasType === 'receita' && wasCat === 'Salário'){
+      const cfg = loadCycleCfg();
+      if(!cfg.manual && /^\d{4}-\d{2}-\d{2}$/.test(wasDate)){
+        cfg.mode = 'salario';
+        cfg.day = Number(wasDate.slice(8,10));
+        saveCycleCfg(cfg);
+      }
+      render();
+      const rng = getCycleBoundsForYM(today().slice(0,7));
+      notify(`Novo ciclo iniciado a partir de ${fmtDate(rng.start)}!`);
+    }
+  };
+
+  if($('cycleMode')){
+    $('cycleMode').onchange = function(){
+      const cfg = loadCycleCfg();
+      cfg.mode = $('cycleMode').value;
+      saveCycleCfg(cfg);
+      render();
+    };
+  }
+  if($('salaryDay')){
+    $('salaryDay').onchange = function(){
+      const val = Math.min(31, Math.max(1, Math.round(Number($('salaryDay').value)||1)));
+      const cfg = loadCycleCfg();
+      cfg.mode = 'salario';
+      cfg.day = val;
+      cfg.manual = true;
+      saveCycleCfg(cfg);
+      render();
+      const rng = getCycleBoundsForYM(today().slice(0,7));
+      notify(`Novo ciclo a partir do dia ${val} (${fmtDate(rng.start)} a ${fmtDate(rng.end)}).`);
+    };
+  }
+  if($('autoSalaryBtn')){
+    $('autoSalaryBtn').onclick = function(){
+      const cfg = loadCycleCfg();
+      cfg.mode = 'salario';
+      cfg.manual = false;
+      saveCycleCfg(cfg);
+      render();
+      const rng = getCycleBoundsForYM(today().slice(0,7));
+      notify(`Ciclo automático a partir de ${fmtDate(rng.start)}.`);
+    };
+  }
+
+  render();
+})();
+</script></body>
