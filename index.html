@@ -47,6 +47,12 @@ canvas{width:100%;max-width:100%;display:block}.chartbox{height:230px;position:r
 .cycle-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cycle-controls select,.cycle-controls input{width:auto;padding:6px 9px;font-size:12px;border-radius:8px}
 .cycle-pill{display:inline-block;background:#eef5f2;color:#173b35;border:1px solid #cfe0d8;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
+
+.top3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
+.top3-box{background:#f8fbf9;border:1px solid #dce5e0;border-radius:10px;padding:10px}
+.top3-rank{font-size:11px;font-weight:700;color:#1d6656;text-transform:uppercase}
+.top3-cat{font-weight:700;margin-top:2px;font-size:14px}
+.top3-val{font-size:15px;font-weight:700;color:#b23b3b;margin-top:3px}
 </style></head><body><header><h1>Gestão Familiar</h1><small>Controlo simples das contas da família</small></header><main>
 <nav class="tabs" id="tabs"><button class="active" data-tab="inicio">Início</button><button data-tab="movimentos">Movimentos</button><button data-tab="contas">Contas</button><button data-tab="analise">Análise</button><button data-tab="planeamento">Planeamento</button><button data-tab="backup">Backup</button></nav>
 <section id="inicio" class="panel active">
@@ -61,11 +67,11 @@ canvas{width:100%;max-width:100%;display:block}.chartbox{height:230px;position:r
     <input id="salaryDay" type="number" min="1" max="31" style="width:62px" title="Dia habitual ou automático do último salário">
     <button type="button" id="autoSalaryBtn" class="goal-btn" title="Detetar automaticamente pelo último salário registado">Auto</button>
   </div>
-</div><div class="grid"><div class="card"><div class="k">Património total</div><div class="v" id="total"></div></div><div class="card"><div class="k">Receitas do ciclo</div><div class="v positive" id="receitas"></div></div><div class="card"><div class="k">Despesas do ciclo</div><div class="v negative" id="despesas"></div></div><div class="card"><div class="k">Saldo do ciclo</div><div class="v" id="saldo"></div></div></div><div class="card"><h3>Contas</h3><div id="resumo"></div></div><div class="card"><h3>Últimos movimentos</h3><div id="ultimos"></div></div></section>
-<section id="movimentos" class="panel"><div class="card"><h2>Novo movimento</h2><div class="row"><div><label>Tipo</label><select id="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option><option value="transferencia">Transferência</option></select></div><div><label>Data</label><input id="data" type="date"></div></div><label>Descrição</label><input id="descricao" placeholder="Ex.: supermercado, salário"><div class="row"><div><label>Valor (€)</label><input id="valor" type="number" min=".01" step=".01"></div><div id="catWrap"><label>Categoria</label><select id="categoria"></select></div></div><div class="row"><div><label>Conta</label><select id="conta"></select></div><div id="destWrap" class="hidden"><label>Conta de destino</label><select id="destino"></select></div></div><div id="subWrap" class="hidden"><label>Subcategoria</label><select id="sub"><option>Apostas desportivas</option><option>Casino / Poker</option><option>Outros</option></select></div><button id="guardar" class="full">Guardar movimento</button><p class="small muted">Transferências entre contas próprias não são receitas nem despesas.</p></div><div class="card"><h2>Histórico</h2><div class="row"><div><label>Mês / Ciclo</label><input id="fMes" type="month"></div><div><label>Tipo</label><select id="fTipo"><option value="">Todos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option><option value="transferencia">Transferências</option></select></div><div><label>Categoria</label><select id="fCat"><option value="">Todas</option></select></div></div><div id="histSummary" class="hist-summary hidden"></div><div id="historico"></div></div></section>
-<section id="contas" class="panel"><div class="card"><h2>Contas e saldos</h2><div id="lista"></div></div><div class="card"><h2>Atualizar saldo</h2><label>Conta</label><select id="editar"></select><label>Novo saldo (€)</label><input id="novo" type="number" min="0" step=".01"><button class="full" id="atualizar">Atualizar saldo</button></div></section>
+</div><div class="grid"><div class="card"><div class="k">Património total</div><div class="v" id="total"></div></div><div class="card"><div class="k">Receitas do ciclo</div><div class="v positive" id="receitas"></div></div><div class="card"><div class="k">Despesas do ciclo</div><div class="v negative" id="despesas"></div></div><div class="card"><div class="k">Saldo do ciclo</div><div class="v" id="saldo"></div></div></div><div class="card"><h3>Contas e cartões refeição</h3><div id="resumo"></div></div><div class="card"><h3>Top 3 maiores despesas do ciclo</h3><div id="top3Ciclo" class="top3-grid"></div></div><div class="card"><h3>Últimos movimentos</h3><div id="ultimos"></div></div></section>
+<section id="movimentos" class="panel"><div class="card"><h2>Novo movimento</h2><div class="row"><div><label>Tipo</label><select id="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option><option value="transferencia">Transferência</option></select></div><div><label>Data</label><input id="data" type="date"></div></div><label>Descrição</label><input id="descricao" placeholder="Ex.: supermercado, salário"><div class="row"><div><label>Valor (€)</label><input id="valor" type="number" min=".01" step=".01"></div><div id="catWrap"><label>Categoria</label><select id="categoria"></select></div></div><div class="row"><div><label>Conta</label><select id="conta"></select></div><div id="destWrap" class="hidden"><label>Conta de destino</label><select id="destino"></select></div></div><div id="subWrap" class="hidden"><label>Subcategoria</label><select id="sub"><option>Apostas desportivas</option><option>Casino / Poker</option><option>Outros</option></select></div><button id="guardar" class="full">Guardar movimento</button><p class="small muted">Transferências entre contas próprias não são receitas nem despesas.</p></div><div class="card"><h2>Histórico</h2><div class="row"><div><label>Mês / Ciclo</label><input id="fMes" type="month"></div><div><label>Tipo</label><select id="fTipo"><option value="">Todos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option><option value="transferencia">Transferências</option></select></div><div><label>Categoria</label><select id="fCat"><option value="">Todas</option></select></div><div><label>Pesquisar descrição</label><input id="fBusca" type="search" placeholder="Ex.: pão, continente, portagens"></div></div><div id="histSummary" class="hist-summary hidden"></div><div id="historico"></div></div></section>
+<section id="contas" class="panel"><div class="card"><h2>Contas e saldos</h2><div id="lista"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="goal-btn" id="splitMealCardsBtn">Ativar/Dividir Cartão Refeição (Eu + Mulher)</button></div></div><div class="card"><h2>Atualizar saldo</h2><label>Conta</label><select id="editar"></select><label>Novo saldo (€)</label><input id="novo" type="number" step=".01"><button class="full" id="atualizar">Atualizar saldo</button></div></section>
 <section id="analise" class="panel"><div class="card"><h2>Despesas por categoria</h2><div class="row"><div><label>Vista</label><select id="aModo"><option value="mes">Por ciclo / mês</option><option value="ano">Por ano</option></select></div><div id="aMesWrap"><label id="aMesLabel">Ciclo / Mês</label><input id="aMes" type="month"></div><div id="aAnoWrap" class="hidden"><label>Ano</label><select id="aAno"></select></div></div><div id="resumoExecutivoAnalise" class="summary-mini"></div><div id="aResumoTotal" class="small muted" style="margin-top:8px"></div><div id="categorias"></div><div id="catDrilldown" class="cat-drilldown hidden"></div></div><div class="card"><h2>Despesas por categoria</h2><div class="chartbox"><canvas id="donut"></canvas></div><div id="donutLegend" class="donut-legend"></div></div><div class="card"><h2>Despesas mensais</h2><label>Período</label><select id="periodo"><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option></select><div class="chartbox"><canvas id="barras"></canvas></div></div><div class="card"><h2>Evolução do património</h2><div class="chartbox"><canvas id="patrimonio"></canvas></div><p class="hint">O histórico começa agora. A aplicação não inventa saldos de meses anteriores.</p></div><div class="card"><h2>Apostas vs. Jogos e Lotarias</h2><div id="jogos"></div><p class="small muted">Controlo separado de apostas e jogos tipo Euromilhões/raspadinhas no período selecionado (ganhos menos gastos; movimentos antigos em "Jogos e Apostas" também são considerados).</p></div></section>
-<section id="planeamento" class="panel"><div class="card"><h2>Orçamentos mensais</h2><p class="small muted">Define limites por categoria e acompanha as despesas do ciclo.</p><div class="inlineform"><div><label>Categoria</label><select id="budgetCat"></select></div><div><label>Limite mensal (€)</label><input id="budgetVal" type="number" min="1" step=".01"></div><button id="budgetAdd">Guardar</button></div><div id="budgets"></div></div><div class="card"><h2>Despesas futuras</h2><p class="small muted">Regista despesas previstas, como seguros, IUC, Natal ou férias.</p><div class="inlineform"><div><label>Descrição</label><input id="planDesc" placeholder="Ex.: Seguro do carro"></div><div><label>Valor (€)</label><input id="planVal" type="number" min=".01" step=".01"></div><div><label>Data prevista</label><input id="planDate" type="date"></div><button id="planAdd">Adicionar</button></div><div id="planned"></div></div><div class="card"><h2>Objetivos de poupança</h2><div class="inlineform"><div><label>Objetivo</label><input id="goalName" placeholder="Ex.: Férias"></div><div><label>Valor pretendido (€)</label><input id="goalTarget" type="number" min="1" step=".01"></div><div><label>Já poupado (€)</label><input id="goalSaved" type="number" min="0" step=".01" value="0"></div><button id="goalAdd">Criar objetivo</button></div><div id="goals"></div></div></section>
+<section id="planeamento" class="panel"><div class="card"><h2>Orçamentos mensais</h2><p class="small muted">Define limites por categoria e acompanha as despesas do ciclo (aviso automático a 80%).</p><div class="inlineform"><div><label>Categoria</label><select id="budgetCat"></select></div><div><label>Limite mensal (€)</label><input id="budgetVal" type="number" min="1" step=".01"></div><button id="budgetAdd">Guardar</button></div><div id="budgets"></div></div><div class="card"><h2>Despesas futuras</h2><p class="small muted">Regista despesas previstas, como seguros, IUC, Natal ou férias.</p><div class="inlineform"><div><label>Descrição</label><input id="planDesc" placeholder="Ex.: Seguro do carro"></div><div><label>Valor (€)</label><input id="planVal" type="number" min=".01" step=".01"></div><div><label>Data prevista</label><input id="planDate" type="date"></div><button id="planAdd">Adicionar</button></div><div id="planned"></div></div><div class="card"><h2>Objetivos de poupança</h2><div class="inlineform"><div><label>Objetivo</label><input id="goalName" placeholder="Ex.: Férias"></div><div><label>Valor pretendido (€)</label><input id="goalTarget" type="number" min="1" step=".01"></div><div><label>Já poupado (€)</label><input id="goalSaved" type="number" min="0" step=".01" value="0"></div><button id="goalAdd">Criar objetivo</button></div><div id="goals"></div></div></section>
 <section id="backup" class="panel"><div class="card"><h2>Cópia de segurança</h2><p>Exporta os dados para um ficheiro JSON e guarda-o num local seguro.</p><button id="exportar">Exportar backup</button><div id="backupStatus" class="backup-status"></div><label>Importar backup JSON</label><input id="importar" type="file" accept=".json,application/json"><p class="small muted">A importação substitui os dados atuais.</p></div><div class="card small muted">Os dados ficam guardados neste dispositivo/navegador. A aplicação não acede automaticamente às contas bancárias.</div></section>
 </main><div id="toast" class="toast" role="status" aria-live="polite"></div><script>
 const KEY = 'gestaoFamiliarV6';
@@ -78,7 +84,8 @@ const seed = [
   ['ordem','Conta à ordem',485.82,'Banco'],
   ['poupanca','Conta poupança',2502,'Poupança'],
   ['ca','Certificados de Aforro',7987.75,'Poupança'],
-  ['refeicao','Cartões de refeição (total)',13.12,'Cartão'],
+  ['refeicao_eu','Cartão refeição – Eu',6.56,'Cartão'],
+  ['refeicao_mulher','Cartão refeição – Mulher',6.56,'Cartão'],
   ['degiro','DEGIRO / ETF',826,'Investimento']
 ].map(([id,name,balance,kind]) => ({id,name,balance,kind}));
 
@@ -185,13 +192,6 @@ function getAllSalaryMovesSorted() {
     .sort((a,b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
 }
 
-function findLatestSalaryMovement() {
-  const all = getAllSalaryMovesSorted();
-  return all.length ? all[all.length - 1] : null;
-}
-
-// Calcula o intervalo exato do ciclo associado a um mês YYYY-MM:
-// Se houver salário registado (ou dia de salário configurado), o ciclo inicia na data do salário e termina na véspera do salário seguinte (ou fim do ciclo).
 function getCycleBoundsForYM(ym) {
   const cfg = loadCycleCfg();
   const [y, m] = ym.split('-').map(Number);
@@ -199,19 +199,15 @@ function getCycleBoundsForYM(ym) {
   const lastDay = `${y}-${pad2(m)}-${pad2(daysInMonth(y, m))}`;
 
   if (cfg.mode === 'civil') {
-    return { start: firstDay, end: lastDay, mode: 'civil', day: 1, hasSalaryStart: false, label: formatMonthName(ym) };
+    return { start: firstDay, end: lastDay, displayEnd: lastDay, mode: 'civil', day: 1, hasSalaryStart: false, label: formatMonthName(ym) };
   }
 
   const salaries = getAllSalaryMovesSorted();
   const latestSal = salaries.length ? salaries[salaries.length - 1] : null;
-
-  // Caso especial: se estamos a consultar o mês atual (hoje) e o último salário foi recebido no fim do mês anterior
-  // (ex: salário a 28/Out e hoje é 05/Nov sem salário em Nov ainda), o ciclo ativo começou nesse último salário!
   const todayStr = today();
   const curYM = todayStr.slice(0,7);
 
   if (!cfg.manual && salaries.length) {
-    // Procurar salário dentro do próprio mês ym
     const salInYM = salaries.filter(s => s.date.startsWith(ym + '-'));
     if (salInYM.length) {
       const chosen = salInYM[salInYM.length - 1];
@@ -229,7 +225,6 @@ function getCycleBoundsForYM(ym) {
       };
     }
 
-    // Se é o mês atual e ainda não entrou salário este mês, mas existe um salário anterior recente (ex.: fim do mês passado)
     if (ym === curYM && latestSal && latestSal.date < firstDay) {
       return {
         start: latestSal.date,
@@ -245,7 +240,6 @@ function getCycleBoundsForYM(ym) {
 
   const chosenDay = cfg.day || (latestSal ? Number(latestSal.date.slice(8,10)) : 0);
   if (chosenDay > 1) {
-    // Se o dia de salário habitual é > 15 (ex: dia 25 ou 28) e estamos no mês seguinte antes desse dia, o ciclo começou no mês anterior
     const todayDay = Number(todayStr.slice(8,10));
     if (ym === curYM && chosenDay >= 15 && todayDay < chosenDay) {
       const pYM = prevYM(ym);
@@ -290,7 +284,6 @@ function month(m) {
   return movementsInYM(m);
 }
 
-// Inicialização dos controlos
 $('data').value = today();
 $('fMes').value = $('aMes').value = today().slice(0,7);
 $('planDate').value = today();
@@ -301,7 +294,16 @@ $('fCat').innerHTML = '<option value="">Todas</option>' + cats.map(x => `<option
 function opts() {
   return state.accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
 }
-['conta','destino','editar'].forEach(id => $(id).innerHTML = opts());
+function refreshAccountSelects() {
+  const prevConta = $('conta').value;
+  const prevDest = $('destino').value;
+  const prevEdit = $('editar').value;
+  ['conta','destino','editar'].forEach(id => $(id).innerHTML = opts());
+  if (prevConta && state.accounts.some(a => a.id === prevConta)) $('conta').value = prevConta;
+  if (prevDest && state.accounts.some(a => a.id === prevDest)) $('destino').value = prevDest;
+  if (prevEdit && state.accounts.some(a => a.id === prevEdit)) $('editar').value = prevEdit;
+}
+refreshAccountSelects();
 
 function populateYearsSelect() {
   const curYear = today().slice(0,4);
@@ -320,6 +322,7 @@ function save() {
   if (idx === -1) state.snapshots.push({date: d, total});
   else state.snapshots[idx].total = total;
   localStorage.setItem(KEY, JSON.stringify(state));
+  refreshAccountSelects();
   render();
 }
 
@@ -330,7 +333,6 @@ function item(x, canDelete = false) {
   return `<div class="entry"><div><b>${esc(x.description)}</b><div class="small muted">${fmtDate(x.date)} · <span class="badge-cat">${esc(x.category)}${subTxt}</span> ${esc(x.accountName)}</div></div><div class="entry-actions"><b class="${x.type==='receita'?'positive':x.type==='despesa'?'negative':''}">${s}${eur(x.amount)}</b>${delBtn}</div></div>`;
 }
 
-// Apostas vs Jogos e Lotarias (separados)
 const LEGACY_CAT = 'Jogos e Apostas';
 function isBetMove(x) {
   if (!x) return false;
@@ -475,8 +477,18 @@ function renderPlanning() {
   const m = today().slice(0,7);
   $('budgets').innerHTML = Object.entries(state.budgets).map(([k,v]) => {
     const used = movementsInYM(m).filter(x => x.type === 'despesa' && x.category === k).reduce((t,x) => t + x.amount, 0);
-    const pct = v > 0 ? Math.min(100, used / v * 100) : 0;
-    return `<div class="entry"><div style="flex:1"><b>${esc(k)}</b><small class="muted">${eur(used)} de ${eur(v)}</small><div class="progress"><span style="width:${pct}%;background:${used>v?'#b23b3b':'#1d6656'}"></span></div></div><button data-delbudget="${esc(k)}" style="background:#eef3f0;color:#173b35">×</button></div>`;
+    const ratio = v > 0 ? used / v : 0;
+    const pct = Math.min(100, ratio * 100);
+    let badge = '';
+    let barColor = '#1d6656';
+    if (used > v) {
+      badge = '<span class="badge-due">Limite ultrapassado</span>';
+      barColor = '#b23b3b';
+    } else if (ratio >= 0.8) {
+      badge = `<span class="badge-warn">Atenção (${Math.round(ratio*100)}% usado)</span>`;
+      barColor = '#d9822b';
+    }
+    return `<div class="entry"><div style="flex:1"><b>${esc(k)}</b>${badge}<small class="muted">${eur(used)} de ${eur(v)} (${Math.round(ratio*100)}%)</small><div class="progress"><span style="width:${pct}%;background:${barColor}"></span></div></div><button data-delbudget="${esc(k)}" style="background:#eef3f0;color:#173b35">×</button></div>`;
   }).join('') || '<p class="muted">Ainda não definiste orçamentos.</p>';
 
   const todayMs = new Date(today() + 'T00:00:00').getTime();
@@ -585,7 +597,6 @@ function render() {
   populateYearsSelect();
   syncCycleUI();
 
-  // 1. Início (resumo do ciclo atual)
   const curYM = today().slice(0,7);
   const curMovs = movementsInYM(curYM);
   const r = curMovs.filter(x => x.type === 'receita').reduce((s,x) => s + x.amount, 0);
@@ -595,20 +606,46 @@ function render() {
   $('despesas').textContent = eur(d);
   $('saldo').textContent = eur(r - d);
 
-  $('resumo').innerHTML = $('lista').innerHTML = state.accounts.map(a => `<div class="entry"><span>${esc(a.name)}<div class="small muted">${esc(a.kind)}</div></span><b>${eur(a.balance)}</b></div>`).join('');
+  const mealAccs = state.accounts.filter(a => /refei[cç][aã]o|cart[aã]o/i.test(String(a.name||'') + ' ' + String(a.kind||'')));
+  const mealTotal = mealAccs.reduce((s,a) => s + (Number(a.balance)||0), 0);
+  const mealBanner = mealAccs.length > 1
+    ? `<div class="entry" style="background:#f8fbf9;border-radius:9px;padding:8px 10px;margin-bottom:6px"><span><b>Total cartões refeição (${mealAccs.length} cartões)</b></span><b>${eur(mealTotal)}</b></div>`
+    : '';
+
+  $('resumo').innerHTML = $('lista').innerHTML = mealBanner + state.accounts.map(a => `<div class="entry"><span>${esc(a.name)}<div class="small muted">${esc(a.kind)}</div></span><b>${eur(a.balance)}</b></div>`).join('');
   $('ultimos').innerHTML = state.movements.slice().sort((a,b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id)).slice(0,5).map(x => item(x, false)).join('') || '<p class="muted">Ainda não existem movimentos.</p>';
 
-  // 2. Histórico
+  const curExpAgg = {};
+  curMovs.filter(x => x.type === 'despesa').forEach(x => {
+    curExpAgg[x.category] = (curExpAgg[x.category]||0) + (Number(x.amount)||0);
+  });
+  const top3 = Object.entries(curExpAgg).sort((a,b) => b[1] - a[1]).slice(0,3);
+  $('top3Ciclo').innerHTML = top3.length
+    ? top3.map(([cat, val], i) => {
+        const pct = d > 0 ? ((val / d) * 100).toFixed(0) : '0';
+        return `<div class="top3-box"><div class="top3-rank">#${i+1} · ${pct}% das despesas</div><div class="top3-cat">${esc(cat)}</div><div class="top3-val">−${eur(val)}</div></div>`;
+      }).join('')
+    : '<p class="muted" style="margin:0">Sem despesas registadas no ciclo atual.</p>';
+
   const fm = $('fMes').value || curYM;
   const ft = $('fTipo').value;
   const fc = $('fCat').value;
+  const fq = ($('fBusca') ? $('fBusca').value : '').trim().toLowerCase();
   const fRange = getCycleBoundsForYM(fm);
   const fEndShown = fRange.displayEnd || fRange.end;
   const filteredHist = movementsInYM(fm)
-    .filter(x => (!ft || x.type === ft) && (!fc || x.category === fc))
+    .filter(x => {
+      if (ft && x.type !== ft) return false;
+      if (fc && x.category !== fc) return false;
+      if (fq) {
+        const hay = `${x.description||''} ${x.category||''} ${x.accountName||''} ${x.subcategory||''}`.toLowerCase();
+        if (!hay.includes(fq)) return false;
+      }
+      return true;
+    })
     .sort((a,b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id));
 
-  $('historico').innerHTML = filteredHist.map(x => item(x, true)).join('') || `<p class="muted">Sem movimentos neste ciclo (${fmtDate(fRange.start)} a ${fmtDate(fEndShown)}).</p>`;
+  $('historico').innerHTML = filteredHist.map(x => item(x, true)).join('') || `<p class="muted">Sem movimentos neste filtro (${fmtDate(fRange.start)} a ${fmtDate(fEndShown)}).</p>`;
   const sumEl = $('histSummary');
   if (sumEl) {
     if (!filteredHist.length) {
@@ -632,7 +669,6 @@ function render() {
     }
   }
 
-  // 3. Análise: categorias clicáveis + resumo executivo + Apostas vs. Jogos separados
   const modo = $('aModo') ? ($('aModo').value || 'mes') : 'mes';
   $('aMesWrap').classList.toggle('hidden', modo !== 'mes');
   $('aAnoWrap').classList.toggle('hidden', modo !== 'ano');
@@ -679,7 +715,6 @@ function render() {
 
   renderCategoryDrilldown(totalCat, rangeLabel);
 
-  // Apostas vs. Jogos e Lotarias separados
   const bet = calcStats(allMoves, isBetMove);
   const lot = calcStats(allMoves, isLotteryMove);
   const totSpent = bet.spent + lot.spent;
@@ -712,7 +747,31 @@ function render() {
   updateBackupStatus();
 }
 
-// Eventos
+$('splitMealCardsBtn').onclick = () => {
+  const euExists = state.accounts.some(a => a.id === 'refeicao_eu');
+  const mulherExists = state.accounts.some(a => a.id === 'refeicao_mulher');
+  if (euExists && mulherExists) {
+    notify('Os cartões "Cartão refeição – Eu" e "Cartão refeição – Mulher" já estão ativos.');
+    return;
+  }
+  const oldCombined = state.accounts.find(a => a.id === 'refeicao' || /cart[oõ]es de refei[cç][aã]o/i.test(String(a.name||'')));
+  const totalBase = oldCombined ? (Number(oldCombined.balance)||0) : 0;
+  const half = Number((totalBase / 2).toFixed(2));
+  const otherHalf = Number((totalBase - half).toFixed(2));
+
+  if (oldCombined) {
+    state.accounts = state.accounts.filter(a => a.id !== oldCombined.id);
+  }
+  if (!euExists) {
+    state.accounts.push({ id: 'refeicao_eu', name: 'Cartão refeição – Eu', balance: half, kind: 'Cartão' });
+  }
+  if (!mulherExists) {
+    state.accounts.push({ id: 'refeicao_mulher', name: 'Cartão refeição – Mulher', balance: otherHalf, kind: 'Cartão' });
+  }
+  save();
+  notify('Cartões refeição separados (Eu + Mulher). Ajusta cada saldo se precisares.');
+};
+
 $('tabs').onclick = e => {
   const b = e.target.closest('[data-tab]');
   if (!b) return;
@@ -783,7 +842,6 @@ $('guardar').onclick = () => {
   };
   state.movements.push(newMov);
 
-  // Se for salário, iniciar automaticamente novo ciclo a partir desta data
   const startedNewCycle = isSalaryMove(newMov) && /^\d{4}-\d{2}-\d{2}$/.test(date);
   if (startedNewCycle) {
     const cfg = loadCycleCfg();
@@ -974,6 +1032,7 @@ $('autoSalaryBtn').onclick = () => {
 ['fMes','fTipo','fCat','aModo','aMes','aAno','periodo'].forEach(id => {
   if ($(id)) $(id).onchange = render;
 });
+if ($('fBusca')) $('fBusca').oninput = render;
 
 if (!state.snapshots.length) {
   state.snapshots.push({date: today(), total: state.accounts.reduce((t,a) => t + (Number(a.balance)||0), 0)});
